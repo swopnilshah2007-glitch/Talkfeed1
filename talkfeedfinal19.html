@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Community Platform</title>
+
+<style>
+body{margin:0;font-family:Arial;background:#f5f1e8}
+nav{background:#222;color:#fff;padding:12px;display:flex;justify-content:space-between;align-items:center}
+nav a{margin:0 12px;cursor:pointer}
+.container{padding:20px}
+.card{background:#fff;padding:20px;margin:15px;border-radius:12px;box-shadow:0 0 8px rgba(0,0,0,.2)}
+input,textarea,select{width:100%;padding:8px;margin:6px;border-radius:6px;border:1px solid #ccc}
+button{background:#ff914d;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer}
+.hidden{display:none}
+img{max-width:120px;border-radius:10px;margin-top:5px}
+.platformBox{display:inline-block;width:200px;text-align:center}
+.like{cursor:pointer;color:#ff914d;margin-right:10px}
+.comment{background:#eee;padding:6px;margin:4px;border-radius:6px;color:#000}
+
+.section{border-top:2px solid #ddd;margin-top:20px;padding-top:15px}
+
+#profileIcon{
+width:40px;height:40px;border-radius:50%;
+object-fit:cover;border:2px solid white;
+display:none;cursor:pointer
+}
+
+#profileMenu{
+position:absolute;right:10px;top:60px;
+background:white;padding:10px;border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,.3)
+}
+
+.dark{background:#111;color:#eee}
+.dark .card{background:#222;color:#eee}
+.dark .comment{background:#333;color:#eee}
+</style>
+</head>
+
+<body>
+
+<nav>
+<div>
+<a onclick="show('home')">Home</a>
+<a onclick="show('about')">About</a>
+<a onclick="show('contact')">Contact</a>
+<a onclick="show('privacy')">Privacy</a>
+<a onclick="needLogin()">Create Platform</a>
+</div>
+
+<div>
+<img id="profileIcon" onclick="toggleProfileMenu()">
+<span id="authNav">
+<a onclick="show('login')">Login</a>
+<a onclick="show('signup')">Create Account</a>
+</span>
+</div>
+</nav>
+
+<div id="profileMenu" class="hidden">
+<button onclick="toggleTheme()">Theme</button>
+<button onclick="showMyWorks()">My Submissions</button>
+<button onclick="showNotifications()">Notifications</button>
+<button onclick="changeEmail()">Change Email</button>
+<button onclick="changePassword()">Change Password</button>
+<button onclick="logout()">Logout</button>
+<button onclick="deleteAccount()">Delete Account</button>
+</div>
+
+<div class="container">
+
+<div id="login" class="card hidden">
+<h2>Login</h2>
+<input id="loginUser" placeholder="Email or Phone">
+<input id="loginPass" type="password" placeholder="Enter your password">
+<button onclick="login()">Login</button>
+</div>
+
+<div id="signup" class="card hidden">
+<h2>Create Account</h2>
+<input id="suName" placeholder="Username">
+<input id="suUser" placeholder="Email or Phone only">
+<input id="suPass" type="password" placeholder="Create your password">
+<label>Select profile picture</label>
+<input type="file" id="suPic">
+<button onclick="signup()">Create Account</button>
+</div>
+
+<div id="home" class="card">
+<input placeholder="Search platform..." oninput="searchPlatform(this.value)">
+<h2>All Platforms</h2>
+<div id="platformList"></div>
+</div>
+
+<div id="createPlatform" class="card hidden">
+<h2>Create Platform</h2>
+<input id="platformName" placeholder="Organization / School / Office / Other">
+<label>Select profile picture</label>
+<input type="file" id="platformPic">
+<button onclick="createPlatform()">Create Platform</button>
+</div>
+
+<div id="rooms" class="card hidden">
+<h2 id="platformTitle"></h2>
+
+<div class="section">
+<h3>Want to create your own room?</h3>
+<button onclick="showRoomForm()">Create Room</button>
+
+<div id="roomForm" class="hidden">
+<label>Select room profile picture</label>
+<input type="file" id="roomPic">
+
+<input id="roomName" placeholder="Room Name">
+<input id="roomLimit" type="number" min="1" step="1" placeholder="Members Limit">
+
+<select id="roomType">
+<option value="public">Public</option>
+<option value="private">Private</option>
+</select>
+
+<input id="roomPass" placeholder="Room Password" class="hidden">
+<button onclick="createRoom()">Create Room</button>
+</div>
+</div>
+
+<div class="section">
+<h3>Available Rooms</h3>
+<div id="roomList"></div>
+</div>
+</div>
+
+<div id="chat" class="card hidden">
+<h2 id="roomTitle"></h2>
+<p style="float:right">What’s new ❓</p>
+
+<textarea id="postText" placeholder="Write description..."></textarea>
+
+<select id="postType" onchange="switchPost()">
+<option value="text">Text</option>
+<option value="photo">Photo</option>
+<option value="video">Video</option>
+</select>
+
+<input type="file" id="postFile" class="hidden">
+
+<button onclick="post()">Post</button>
+
+<div id="posts"></div>
+</div>
+
+<div id="about" class="card hidden">
+<h2>About</h2>
+<p>
+This community platform is designed to bring people together in organized digital spaces where learning, collaboration, creativity, and communication can grow naturally. Users can create platforms for schools, offices, organizations, or interest groups and inside each platform build rooms for focused discussions and content sharing. Each room acts as a mini community where members can post text, photos, and videos, react to posts, and engage through comments.
+
+The goal of this system is to provide a simple yet powerful structure that feels like a combination of social media and collaborative workspace. It encourages respectful interaction, creativity, productivity, and connection. Whether used for education, teamwork, fan groups, or professional communication, this platform adapts to every need while remaining easy to use. The design focuses on clarity, speed, and accessibility to ensure users of all technical levels can enjoy and benefit from it.
+</p>
+</div>
+
+<div id="contact" class="card hidden">
+<h2>Contact Us</h2>
+<input placeholder="Your Name">
+<textarea placeholder="Your Message"></textarea>
+<button>Send</button>
+</div>
+
+<div id="privacy" class="card hidden">
+<h2>Privacy Policy</h2>
+<p>
+User privacy and security are taken seriously on this platform. All interactions are intended to remain within the community spaces created by users, and personal data is never shared publicly without consent. Profile details are used only to personalize the experience and support account functionality.
+
+We encourage respectful communication and responsible use of all features. Uploaded content remains under the ownership of the user who posted it. The system is designed to protect users from abuse, misuse, and unauthorized access. Future database integration will further strengthen encryption and security protocols. By using this platform, users agree to interact ethically, respect others’ privacy, and contribute positively to the community environment.
+</p>
+</div>
+
+<div id="notifications" class="card hidden">
+<h2>Notifications</h2>
+<div id="notifyBox"></div>
+</div>
+
+</div>
+
+<script>
+let users={},currentUser=null,currentName="",currentPic=""
+let platforms={},posts={}
+let activePlatform,activeRoom
+let follows={},notifications=[]
+let dark=false
+
+function show(id){
+document.querySelectorAll('.card').forEach(c=>c.classList.add('hidden'))
+document.getElementById(id).classList.remove('hidden')
+}
+
+function toggleProfileMenu(){
+profileMenu.classList.toggle("hidden")
+}
+
+function toggleTheme(){
+dark=!dark
+document.body.classList.toggle("dark")
+}
+
+function signup(){
+let pic=suPic.files[0]?URL.createObjectURL(suPic.files[0]):""
+users[suUser.value]={pass:suPass.value,name:suName.value,pic}
+show('login')
+}
+
+function login(){
+let u=users[loginUser.value]
+if(!u||u.pass!==loginPass.value)return alert("Wrong login")
+currentUser=loginUser.value
+currentName=u.name
+currentPic=u.pic
+authNav.style.display="none"
+if(currentPic){profileIcon.src=currentPic;profileIcon.style.display="block"}
+show('home')
+}
+
+function logout(){
+currentUser=null
+location.reload()
+}
+
+function changePassword(){
+let newPass=prompt("Enter new password:")
+if(newPass){
+users[currentUser].pass=newPass
+alert("Password changed — please login again")
+logout()
+}
+}
+
+function changeEmail(){
+let newEmail=prompt("Enter new email:")
+if(newEmail){
+users[newEmail]=users[currentUser]
+delete users[currentUser]
+currentUser=newEmail
+alert("Email changed")
+}
+}
+
+function deleteAccount(){
+let pass=prompt("Enter your password to continue:")
+if(!pass || users[currentUser].pass!==pass) return alert("Wrong password")
+
+if(confirm("Are you sure you want to permanently delete your account?")){
+delete users[currentUser]
+logout()
+}
+}
+
+function needLogin(){
+currentUser?show('createPlatform'):show('login')
+}
+
+function createPlatform(){
+if(!platformName.value.trim())return alert("Platform name required")
+let pic=platformPic.files[0]?URL.createObjectURL(platformPic.files[0]):""
+platforms[platformName.value]={rooms:{},pic}
+platformName.value=""
+platformPic.value=""
+renderPlatforms()
+show('home')
+}
+
+function renderPlatforms(){
+platformList.innerHTML=""
+for(let p in platforms){
+platformList.innerHTML+=`
+<div class="platformBox card">
+${platforms[p].pic?`<img src="${platforms[p].pic}">`:''}
+<h3>${p}</h3>
+<button onclick="openPlatform('${p}')">Enter</button>
+</div>`
+}
+}
+
+function searchPlatform(t){
+Array.from(platformList.children).forEach(c=>{
+c.style.display=c.innerText.toLowerCase().includes(t.toLowerCase())?"":"none"
+})
+}
+
+function openPlatform(p){
+activePlatform=p
+platformTitle.innerText=p
+show('rooms')
+renderRooms()
+}
+
+roomType.onchange=()=>roomPass.classList.toggle("hidden",roomType.value==="public")
+
+function showRoomForm(){
+roomForm.classList.toggle("hidden")
+}
+
+function createRoom(){
+if(!roomName.value.trim())return alert("Room name required")
+let pic=roomPic.files[0]?URL.createObjectURL(roomPic.files[0]):""
+platforms[activePlatform].rooms[roomName.value]={pic}
+roomName.value=""
+roomLimit.value=""
+roomPass.value=""
+roomPic.value=""
+renderRooms()
+}
+
+function renderRooms(){
+roomList.innerHTML=""
+for(let r in platforms[activePlatform].rooms){
+let room=platforms[activePlatform].rooms[r]
+roomList.innerHTML+=`
+<div class="card">
+${room.pic?`<img src="${room.pic}">`:''}
+<h4>${r}</h4>
+<button onclick="enterRoom('${r}')">Enter</button>
+</div>`
+}
+}
+
+function enterRoom(r){
+activeRoom=r
+roomTitle.innerText=r
+show('chat')
+renderPosts()
+}
+
+function switchPost(){
+postFile.classList.toggle("hidden",postType.value==="text")
+}
+
+function post(){
+posts[activeRoom]=posts[activeRoom]||[]
+let media=postFile.files[0]?URL.createObjectURL(postFile.files[0]):null
+posts[activeRoom].push({user:currentName,text:postText.value,media,likes:[],dislikes:[],comments:[]})
+postText.value=""
+postFile.value=""
+renderPosts()
+}
+
+function react(i,type){
+let p=posts[activeRoom][i]
+let a=type==="like"?p.likes:p.dislikes
+let b=type==="like"?p.dislikes:p.likes
+b.splice(b.indexOf(currentUser),1)
+a.includes(currentUser)?a.splice(a.indexOf(currentUser),1):a.push(currentUser)
+notifications.push(`${currentName} reacted on a post`)
+renderPosts()
+}
+
+function sendComment(i){
+let input=document.getElementById("c"+i)
+if(!input.value)return
+posts[activeRoom][i].comments.push({user:currentName,text:input.value})
+notifications.push(`${currentName} commented`)
+input.value=""
+renderPosts()
+}
+
+function renderPosts(){
+document.getElementById("posts").innerHTML=""
+posts[activeRoom]?.forEach((p,i)=>{
+document.getElementById("posts").innerHTML+=`
+<div class="card">
+<b>${p.user}</b><br>
+${p.text}<br>
+${p.media?`<img src="${p.media}">`:''}<br>
+<span class="like" onclick="react(${i},'like')">👍 ${p.likes.length}</span>
+<span class="like" onclick="react(${i},'dislike')">👎 ${p.dislikes.length}</span>
+<div>
+<input id="c${i}" placeholder="Comment...">
+<button onclick="sendComment(${i})">➤</button>
+</div>
+${p.comments.map(c=>`<div class="comment">${c.user}: ${c.text}</div>`).join("")}
+</div>`
+})
+}
+
+function showNotifications(){
+show("notifications")
+notifyBox.innerHTML=notifications.map(n=>`<div class="comment">${n}</div>`).join("")
+}
+
+function showMyWorks(){
+alert("My submissions will link later with database")
+}
+
+renderPlatforms()
+</script>
+
+</body>
+</html>
